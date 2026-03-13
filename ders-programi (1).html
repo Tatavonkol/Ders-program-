@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12/B Ders Programı</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --card: #141720;
+    --border: #1e2330;
+    --accent: #4f9cf9;
+    --accent2: #f97316;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.2rem;
+    letter-spacing: 4px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .clock-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  #live-clock {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: var(--text);
+    letter-spacing: 6px;
+    line-height: 1;
+  }
+
+  .day-badge {
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* Status Card */
+  .status-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .status-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--status-color, var(--accent));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    color: var(--status-color, var(--accent));
+    border: 1px solid var(--status-color, var(--accent));
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .status-main {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .status-sub {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .info-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .info-box label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .info-box span {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    margin-top: 20px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--status-color, var(--accent));
+    border-radius: 99px;
+    transition: width 1s linear;
+  }
+
+  /* Next class */
+  .next-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 28px;
+    margin-bottom: 20px;
+  }
+
+  .next-card h3 {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .next-lesson-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .next-lesson-row:last-child { border-bottom: none; }
+
+  .lesson-time {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    min-width: 52px;
+  }
+
+  .lesson-info { flex: 1; }
+  .lesson-name { font-weight: 600; font-size: 0.95rem; }
+  .lesson-teacher { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  .lesson-badge {
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    background: rgba(79,156,249,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(79,156,249,0.2);
+  }
+
+  /* Full schedule toggle */
+  .toggle-btn {
+    width: 100%;
+    max-width: 520px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: center;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .full-schedule {
+    width: 100%;
+    max-width: 520px;
+    display: none;
+  }
+
+  .full-schedule.open { display: block; }
+
+  .day-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .day-header {
+    padding: 14px 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-header.today { color: var(--accent); }
+
+  .period-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    gap: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .period-row:last-child { border-bottom: none; }
+  .period-row.active-period {
+    background: rgba(79,156,249,0.06);
+  }
+
+  .period-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--border);
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .period-time {
+    font-size: 0.72rem;
+    color: var(--muted);
+    min-width: 60px;
+    line-height: 1.5;
+  }
+
+  .period-lesson { flex: 1; }
+  .period-lesson-name { font-size: 0.88rem; font-weight: 500; }
+  .period-teacher { font-size: 0.75rem; color: var(--muted); }
+
+  /* Weekend / no school */
+  .no-school {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .no-school .emoji { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>12 / B</h1>
+  <p>Sınıf Öğretmeni · Diyap Çapar</p>
+</div>
+
+<div class="clock-row">
+  <div id="live-clock">00:00:00</div>
+  <div class="day-badge" id="day-label">—</div>
+</div>
+
+<div class="status-card" id="status-card">
+  <div class="status-pill"><span class="dot"></span><span id="status-label">Yükleniyor</span></div>
+  <div class="status-main" id="status-main">—</div>
+  <div class="status-sub" id="status-sub">—</div>
+  <div class="info-grid" id="info-grid"></div>
+  <div class="progress-wrap" id="progress-wrap" style="display:none">
+    <div class="progress-label">
+      <span id="prog-start">—</span>
+      <span id="prog-pct">—</span>
+      <span id="prog-end">—</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="next-card" id="next-card">
+  <h3>Sıradaki Dersler</h3>
+  <div id="next-list"></div>
+</div>
+
+<button class="toggle-btn" onclick="toggleSchedule()">▼ &nbsp; Haftalık Programı Göster</button>
+<div class="full-schedule" id="full-schedule"></div>
+
+<script>
+// ── SCHEDULE DATA ─────────────────────────────────────────
+const LESSONS = {
+  BIY4:   { name: "Biyoloji",                      teacher: "Neslihan Hizan" },
+  BYD4:   { name: "Birinci Yabancı Dil",           teacher: "Fatma Şavklı" },
+  DKAB4:  { name: "Din Kültürü ve Ahlak Bilgisi",  teacher: "Nesibe Selamet" },
+  FIZ4:   { name: "Fizik",                         teacher: "Tevfik Onsun" },
+  HTDEKI: { name: "HTDE Kimya",                    teacher: "Yıldız Deniz" },
+  HTDEMA: { name: "HTDE Matematik",                teacher: "Hüseyin Zincirel" },
+  KIM4:   { name: "Kimya",                         teacher: "Yıldız Deniz" },
+  MAT4:   { name: "Matematik",                     teacher: "Hüseyin Zincirel" },
+  REH:    { name: "Rehberlik ve Yönlendirme",       teacher: "Diyap Çapar" },
+  SSE4:   { name: "Spor Eğitimi",                  teacher: "Diyap Çapar" },
+  SSIYD4: { name: "Seçmeli 2. Yabancı Dil",        teacher: "Hasan Hüseyin Yılmaz" },
+  TCINK4: { name: "T.C. İnkılap Tarihi ve Atatürkçülük", teacher: "Şeyma Yavuz" },
+  TDE4:   { name: "Türk Dili ve Edebiyatı",        teacher: "Ayşe Yeşil" },
+};
+
+// Periods: [start_min, end_min, label]
+const PERIODS = [
+  { n:1, start:"08:30", end:"09:10" },
+  { n:2, start:"09:20", end:"10:00" },
+  { n:3, start:"10:10", end:"10:50" },
+  { n:4, start:"11:00", end:"11:40" },
+  { n:5, start:"11:50", end:"12:30" },
+  { n:6, start:"13:20", end:"14:00" },
+  { n:7, start:"14:10", end:"14:50" },
+  { n:8, start:"15:00", end:"15:40" },
+];
+
+// Breaks between periods
+const BREAKS = [
+  { start:"09:10", end:"09:20", label:"Teneffüs" },
+  { start:"10:00", end:"10:10", label:"Teneffüs" },
+  { start:"10:50", end:"11:00", label:"Teneffüs" },
+  { start:"11:40", end:"11:50", label:"Teneffüs" },
+  { start:"12:30", end:"13:20", label:"Öğle Arası" },
+  { start:"14:00", end:"14:10", label:"Teneffüs" },
+  { start:"14:50", end:"15:00", label:"Teneffüs" },
+];
+
+// Schedule: day index 1=Mon...5=Fri, period 1-8 → lesson code
+const SCHEDULE = {
+  1: ["KIM4","KIM4","BIY4","BIY4","BYD4","BYD4","MAT4","MAT4"],
+  2: ["TDE4","TDE4","TDE4","BYD4","BYD4","REH","SSE4","SSE4"],
+  3: ["MAT4","MAT4","BIY4","BIY4","FIZ4","FIZ4","HTDEKI","HTDEKI"],
+  4: ["HTDEMA","HTDEMA","KIM4","KIM4","FIZ4","FIZ4","MAT4","MAT4"],
+  5: ["SSIYD4","SSIYD4","DKAB4","DKAB4","TDE4","TDE4","TCINK4","TCINK4"],
+};
+
+const DAY_NAMES = ["","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
+
+function toMin(t) {
+  const [h,m] = t.split(":").map(Number);
+  return h*60+m;
+}
+
+function pad(n){ return String(n).padStart(2,"0"); }
+
+function nowMin() {
+  const n = new Date();
+  return n.getHours()*60 + n.getMinutes();
+}
+
+function getStatus(dayIdx, now) {
+  if (dayIdx < 1 || dayIdx > 5) return { type:"weekend" };
+
+  const todaySchedule = SCHEDULE[dayIdx];
+
+  // Check periods
+  for (let i=0; i<PERIODS.length; i++) {
+    const p = PERIODS[i];
+    const s = toMin(p.start), e = toMin(p.end);
+    if (now >= s && now < e) {
+      const code = todaySchedule[i];
+      const lesson = LESSONS[code] || { name: code, teacher: "—" };
+      return {
+        type: "lesson",
+        period: p.n,
+        start: p.start,
+        end: p.end,
+        code,
+        ...lesson,
+        startMin: s,
+        endMin: e,
+      };
+    }
+  }
+
+  // Check breaks
+  for (const b of BREAKS) {
+    const s = toMin(b.start), e = toMin(b.end);
+    if (now >= s && now < e) {
+      // Find next lesson
+      const nextPeriodIdx = PERIODS.findIndex(p => toMin(p.start) >= e);
+      let next = null;
+      if (nextPeriodIdx >= 0) {
+        const np = PERIODS[nextPeriodIdx];
+        const code = todaySchedule[nextPeriodIdx];
+        const lesson = LESSONS[code] || { name: code, teacher: "—" };
+        next = { period: np.n, start: np.start, end: np.end, code, ...lesson };
+      }
+      return { type:"break", label: b.label, start: b.start, end: b.end, startMin: s, endMin: e, next };
+    }
+  }
+
+  // Before school
+  if (now < toMin(PERIODS[0].start)) {
+    const code = todaySchedule[0];
+    const lesson = LESSONS[code] || { name: code, teacher: "—" };
+    return { type:"before", next: { period:1, start: PERIODS[0].start, end: PERIODS[0].end, code, ...lesson } };
+  }
+
+  // After school
+  return { type:"after" };
+}
+
+function getUpcoming(dayIdx, now) {
+  if (dayIdx < 1 || dayIdx > 5) return [];
+  const todaySchedule = SCHEDULE[dayIdx];
+  const result = [];
+  for (let i=0; i<PERIODS.length; i++) {
+    const p = PERIODS[i];
+    if (toMin(p.start) > now) {
+      const code = todaySchedule[i];
+      const lesson = LESSONS[code] || { name: code, teacher: "—" };
+      result.push({ period: p.n, start: p.start, end: p.end, code, ...lesson });
+      if (result.length >= 3) break;
+    }
+  }
+  return result;
+}
+
+function setStatusColor(color) {
+  document.getElementById("status-card").style.setProperty("--status-color", color);
+}
+
+function update() {
+  const now = new Date();
+  const h = pad(now.getHours()), m = pad(now.getMinutes()), s = pad(now.getSeconds());
+  document.getElementById("live-clock").textContent = `${h}:${m}:${s}`;
+
+  let dayIdx = now.getDay(); // 0=Sun,1=Mon...6=Sat
+  // JS: 0=Sun, we need 1=Mon...5=Fri
+  const trDay = dayIdx === 0 ? 7 : dayIdx;
+
+  document.getElementById("day-label").textContent = DAY_NAMES[trDay] || "—";
+
+  const nowM = nowMin();
+  const status = getStatus(trDay, nowM);
+  const upcoming = getUpcoming(trDay, nowM);
+
+  const card = document.getElementById("status-card");
+  const pill = document.getElementById("status-label");
+  const main = document.getElementById("status-main");
+  const sub = document.getElementById("status-sub");
+  const grid = document.getElementById("info-grid");
+  const pw = document.getElementById("progress-wrap");
+
+  if (status.type === "lesson") {
+    setStatusColor("var(--accent)");
+    pill.textContent = "Ders Var";
+    main.textContent = status.name;
+    sub.textContent = `${status.start} – ${status.end} · ${status.period}. Ders`;
+    grid.innerHTML = `
+      <div class="info-box"><label>Öğretmen</label><span>${status.teacher}</span></div>
+      <div class="info-box"><label>Ders Kodu</label><span>${status.code}</span></div>
+    `;
+    // Progress
+    const total = status.endMin - status.startMin;
+    const elapsed = nowM - status.startMin + (now.getSeconds()/60);
+    const pct = Math.min(100, Math.round((elapsed/total)*100));
+    pw.style.display = "block";
+    document.getElementById("prog-start").textContent = status.start;
+    document.getElementById("prog-pct").textContent = `%${pct}`;
+    document.getElementById("prog-end").textContent = status.end;
+    document.getElementById("progress-fill").style.width = pct + "%";
+  } else if (status.type === "break") {
+    setStatusColor("var(--yellow)");
+    pill.textContent = "Teneffüs";
+    main.textContent = status.label;
+    const rem = status.endMin - nowM;
+    sub.textContent = `${status.start} – ${status.end} · ${rem} dakika kaldı`;
+    if (status.next) {
+      grid.innerHTML = `
+        <div class="info-box"><label>Sıradaki Ders</label><span>${status.next.name}</span></div>
+        <div class="info-box"><label>Öğretmen</label><span>${status.next.teacher}</span></div>
+      `;
+    } else {
+      grid.innerHTML = `<div class="info-box" style="grid-column:span 2"><label>Sonraki Ders</label><span>Bugün ders bitti</span></div>`;
+    }
+    const total = status.endMin - status.startMin;
+    const elapsed = nowM - status.startMin;
+    const pct = Math.min(100, Math.round((elapsed/total)*100));
+    pw.style.display = "block";
+    document.getElementById("prog-start").textContent = status.start;
+    document.getElementById("prog-pct").textContent = `%${pct}`;
+    document.getElementById("prog-end").textContent = status.end;
+    document.getElementById("progress-fill").style.width = pct + "%";
+  } else if (status.type === "before") {
+    setStatusColor("var(--green)");
+    pill.textContent = "Okul Başlamadı";
+    main.textContent = "İlk Ders Bekleniyor";
+    sub.textContent = `İlk ders ${status.next.start}'de başlıyor`;
+    grid.innerHTML = `
+      <div class="info-box"><label>İlk Ders</label><span>${status.next.name}</span></div>
+      <div class="info-box"><label>Öğretmen</label><span>${status.next.teacher}</span></div>
+    `;
+    pw.style.display = "none";
+  } else if (status.type === "after") {
+    setStatusColor("var(--muted)");
+    pill.textContent = "Ders Bitti";
+    main.textContent = "Bugünkü Dersler Bitti";
+    sub.textContent = "İyi dinlenmeler! 🎉";
+    grid.innerHTML = "";
+    pw.style.display = "none";
+  } else if (status.type === "weekend") {
+    setStatusColor("var(--accent2)");
+    pill.textContent = "Hafta Sonu";
+    main.textContent = trDay === 6 ? "Cumartesi" : "Pazar";
+    sub.textContent = "Bugün okul yok, iyi dinlenmeler!";
+    grid.innerHTML = "";
+    pw.style.display = "none";
+  }
+
+  // Upcoming
+  const nextList = document.getElementById("next-list");
+  if (upcoming.length === 0) {
+    nextList.innerHTML = `<div style="color:var(--muted);font-size:.85rem;padding:8px 0">Bugün için ders kalmadı.</div>`;
+  } else {
+    nextList.innerHTML = upcoming.map(l => `
+      <div class="next-lesson-row">
+        <div class="lesson-time">${l.start}</div>
+        <div class="lesson-info">
+          <div class="lesson-name">${l.name}</div>
+          <div class="lesson-teacher">${l.teacher}</div>
+        </div>
+        <div class="lesson-badge">${l.period}. Ders</div>
+      </div>
+    `).join("");
+  }
+}
+
+// ── FULL SCHEDULE ─────────────────────────────────────────
+function buildFullSchedule() {
+  const container = document.getElementById("full-schedule");
+  const todayIdx = (() => { const d = new Date().getDay(); return d === 0 ? 7 : d; })();
+  let html = "";
+  for (let d=1; d<=5; d++) {
+    const isToday = d === todayIdx;
+    html += `<div class="day-section">
+      <div class="day-header ${isToday ? "today" : ""}">${DAY_NAMES[d]}${isToday ? " · Bugün" : ""}</div>`;
+    const daySched = SCHEDULE[d];
+    for (let i=0; i<PERIODS.length; i++) {
+      const p = PERIODS[i];
+      const code = daySched[i];
+      const lesson = LESSONS[code] || { name: code, teacher: "—" };
+      html += `<div class="period-row">
+        <div class="period-num">${p.n}</div>
+        <div class="period-time">${p.start}<br>${p.end}</div>
+        <div class="period-lesson">
+          <div class="period-lesson-name">${lesson.name}</div>
+          <div class="period-teacher">${lesson.teacher}</div>
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  container.innerHTML = html;
+}
+
+let scheduleOpen = false;
+function toggleSchedule() {
+  scheduleOpen = !scheduleOpen;
+  const el = document.getElementById("full-schedule");
+  const btn = document.querySelector(".toggle-btn");
+  el.classList.toggle("open", scheduleOpen);
+  btn.textContent = scheduleOpen ? "▲   Haftalık Programı Gizle" : "▼   Haftalık Programı Göster";
+}
+
+buildFullSchedule();
+update();
+setInterval(update, 1000);
+</script>
+</body>
+</html>
